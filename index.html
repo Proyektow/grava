@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#EAE3D2" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta
+      name="description"
+      content="GRAVA — Recipiente geológico táctil, físico y sonoro para moldear pensamientos, micro-audios y desahogos."
+    />
+    <title>GRAVA — Recipiente Geológico</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <main id="app">
+      <h1 class="sr-only">GRAVA — Recipiente Geológico</h1>
+
+      <!-- Lienzo físico 60fps -->
+      <canvas id="vessel-canvas" aria-label="Recipiente geológico GRAVA"></canvas>
+
+      <!-- Grano mineral procedural en overlay al 4.5% -->
+      <svg id="paper-grain-overlay" aria-hidden="true" focusable="false">
+        <filter id="grava-grain" x="0%" y="0%" width="100%" height="100%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.78"
+            numOctaves="3"
+            stitchTiles="stitch"
+          />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#grava-grain)" />
+      </svg>
+
+      <!-- Borde superior: micro-interruptores y muesca geológica -->
+      <header id="top-bar">
+        <div class="top-group">
+          <button
+            id="btn-sound"
+            class="tech-switch is-active"
+            type="button"
+            aria-pressed="true"
+            title="Audio procedural"
+          >
+            SON
+          </button>
+          <button
+            id="btn-wind"
+            class="tech-switch"
+            type="button"
+            aria-pressed="false"
+            title="Viento por soplido o arrastre con dos dedos"
+          >
+            VIENTO
+          </button>
+        </div>
+
+        <button
+          id="strata-notch"
+          class="strata-notch"
+          type="button"
+          aria-expanded="false"
+          aria-controls="strata-drawer"
+          title="Arrastra hacia abajo para abrir el Corte Geológico"
+        >
+          <span class="notch-label" id="notch-text">07 DIC · 0g</span>
+          <span class="notch-grip" aria-hidden="true"></span>
+        </button>
+
+        <div class="top-group top-group-right">
+          <button
+            id="btn-gyro"
+            class="tech-switch"
+            type="button"
+            aria-pressed="false"
+            title="Calibrar gravedad por sensores"
+          >
+            GIRO
+          </button>
+        </div>
+      </header>
+
+      <!-- Lengüeta derecha del Tamiz de Latón -->
+      <button
+        id="sieve-tab"
+        class="sieve-tab"
+        type="button"
+        aria-pressed="false"
+        title="Desplegar o retraer el Tamiz Físico de Latón"
+      >
+        <span class="sieve-rivet" aria-hidden="true"></span>
+        <span class="sieve-label">TAMIZ</span>
+        <span class="sieve-rivet" aria-hidden="true"></span>
+      </button>
+
+      <!-- Sello técnico flotante efímero -->
+      <div id="status-stamp" class="status-stamp" role="status" aria-live="polite" hidden></div>
+
+      <!-- Micro-input editorial incrustado en el lienzo tras moldear -->
+      <section
+        id="mold-composer"
+        class="mold-composer"
+        aria-label="Inscripción de espécimen"
+        hidden
+      >
+        <div class="composer-meta">
+          <span id="composer-material-label" class="composer-title">Guijarro Idea</span>
+          <span id="composer-mass" class="composer-mass">48g</span>
+        </div>
+        <div class="composer-input-row">
+          <input
+            id="composer-input"
+            type="text"
+            maxlength="90"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Graba un pensamiento..."
+            aria-label="Nota mineral"
+          />
+          <span id="composer-count" class="composer-count">0/90</span>
+        </div>
+        <div class="composer-actions">
+          <div class="pigment-row" role="radiogroup" aria-label="Material mineral">
+            <button
+              class="pigment-dot"
+              type="button"
+              data-material="cinnabar"
+              aria-label="Cinabrio — Esquirla Urgente"
+              title="Cinabrio (Urgente)"
+            ></button>
+            <button
+              class="pigment-dot is-selected"
+              type="button"
+              data-material="ochre"
+              aria-label="Ocre — Guijarro Idea"
+              title="Ocre (Idea)"
+            ></button>
+            <button
+              class="pigment-dot"
+              type="button"
+              data-material="copper"
+              aria-label="Cobre — Bloque Rutina"
+              title="Cobre (Rutina)"
+            ></button>
+            <button
+              class="pigment-dot"
+              type="button"
+              data-material="obsidian"
+              aria-label="Obsidiana — Desahogo"
+              title="Obsidiana (Desahogo)"
+            ></button>
+          </div>
+          <div class="composer-buttons">
+            <button id="composer-cancel" class="tech-btn-ghost" type="button" aria-label="Descartar">
+              ×
+            </button>
+            <button id="composer-drop" class="tech-btn-solid" type="button">
+              SOLTAR
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lupa de Espécimen (toque corto sobre una piedra) -->
+      <section
+        id="specimen-lens"
+        class="specimen-lens"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Lupa de espécimen"
+        hidden
+      >
+        <div class="lens-marks" aria-hidden="true">
+          <span>+</span><span>+</span>
+        </div>
+        <header class="lens-header">
+          <div>
+            <p id="lens-kicker" class="lens-kicker">ESPECIMEN · 01</p>
+            <h2 id="lens-title" class="lens-title">Guijarro Idea</h2>
+          </div>
+          <button id="lens-close" class="tech-btn-ghost" type="button" aria-label="Cerrar lupa">
+            ×
+          </button>
+        </header>
+
+        <div id="lens-stats" class="lens-stats"></div>
+        <div id="lens-crust-note" class="lens-crust-note" hidden>
+          COSTRA CALCAREA · Golpea contra otra piedra o pared para desprenderla antes de fracturar.
+        </div>
+
+        <div id="lens-body" class="lens-body"></div>
+
+        <footer class="lens-footer">
+          <button id="lens-age-btn" class="tech-btn-outline" type="button" hidden>
+            +24H
+          </button>
+          <button id="lens-split-btn" class="tech-btn-outline" type="button" hidden>
+            ESCINDIR
+          </button>
+          <button id="lens-fracture-btn" class="tech-btn-solid" type="button">
+            FRACTURAR
+          </button>
+        </footer>
+        <div class="lens-marks lens-marks-bottom" aria-hidden="true">
+          <span>+</span><span>+</span>
+        </div>
+      </section>
+
+      <!-- Persiana del Corte Geológico (Archivo y Aguja Sonora) -->
+      <section
+        id="strata-drawer"
+        class="strata-drawer"
+        aria-label="Corte Geológico"
+        aria-hidden="true"
+      >
+        <header class="drawer-header">
+          <div class="drawer-title-block">
+            <span class="drawer-kicker">ARCHIVO ESTRATIGRAFICO</span>
+            <h2 class="drawer-title">Corte Geológico</h2>
+          </div>
+          <div class="drawer-total-block">
+            <span id="drawer-total-grams" class="drawer-total">0g</span>
+            <button id="drawer-close" class="tech-btn-ghost" type="button" aria-label="Cerrar corte">
+              ×
+            </button>
+          </div>
+        </header>
+
+        <div class="drawer-toolbar">
+          <button id="btn-compact-today" class="tech-btn-outline" type="button">
+            COMPACTAR HOY
+          </button>
+          <button id="btn-lithograph" class="tech-btn-solid" type="button">
+            GRABAR LITOGRAFÍA
+          </button>
+          <button id="btn-clear-demo" class="tech-btn-text" type="button" hidden>
+            BORRAR DEMO
+          </button>
+        </div>
+
+        <div class="strata-stage">
+          <canvas id="strata-canvas" aria-label="Capas sedimentarias por día"></canvas>
+          <div
+            id="needle-rail"
+            class="needle-rail"
+            role="slider"
+            aria-label="Aguja geológica sonora"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div class="needle-scale" aria-hidden="true"></div>
+            <div id="needle-cursor" class="needle-cursor">
+              <span class="needle-pin"></span>
+              <span class="needle-tag">AGUJA</span>
+            </div>
+          </div>
+          <div id="needle-readout" class="needle-readout" hidden></div>
+        </div>
+
+        <section id="fossils-panel" class="fossils-panel" aria-label="Fósiles del estrato">
+          <div class="fossils-header">
+            <span id="fossils-date" class="fossils-date">ESTRATO SELECCIONADO</span>
+            <span id="fossils-mass" class="fossils-mass">0g</span>
+          </div>
+          <div id="fossils-breakdown" class="fossils-breakdown"></div>
+          <ul id="fossils-list" class="fossils-list"></ul>
+        </section>
+
+        <button
+          id="drawer-pull-handle"
+          class="drawer-pull-handle"
+          type="button"
+          aria-label="Subir persiana de Corte Geológico"
+        >
+          <span></span>
+        </button>
+      </section>
+
+      <!-- Hoja de Litografía 9:16 generada -->
+      <section
+        id="lithograph-sheet"
+        class="lithograph-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Lámina Litográfica 9:16"
+        hidden
+      >
+        <header class="litho-header">
+          <div>
+            <span class="drawer-kicker">IMPRESIÓN RISOGRÁFICA · 1080×1920</span>
+            <h2 class="litho-title">Lámina Estratigráfica</h2>
+          </div>
+          <button id="litho-close" class="tech-btn-ghost" type="button" aria-label="Cerrar lámina">
+            ×
+          </button>
+        </header>
+        <div class="litho-preview-wrap">
+          <img id="litho-preview" alt="Litografía estratigráfica generada por GRAVA" />
+        </div>
+        <footer class="litho-actions">
+          <button id="litho-download" class="tech-btn-outline" type="button">
+            DESCARGAR PNG
+          </button>
+          <button id="litho-share" class="tech-btn-solid" type="button">
+            COMPARTIR
+          </button>
+        </footer>
+      </section>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
